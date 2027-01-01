@@ -100,7 +100,13 @@ object Prefs {
     /** 本地共享意图：**默认关闭**——配对后需要你自己打开「共享我的位置」开关才开始上报（RL-2/R-04）。 */
     var sharingOn: Boolean
         get() = sp().getBoolean("sharingOn", false)
-        set(v) { sp().edit().putBoolean("sharingOn", v).apply() }
+        set(v) { sp().edit().putBoolean("sharingOn", v).remove("pauseReason").apply() }
+
+    val pauseReason: String? get() = sp().getString("pauseReason", null)
+
+    fun pauseFor(reason: String) {
+        sp().edit().putBoolean("sharingOn", false).putString("pauseReason", reason).apply()
+    }
 
     /**
      * 升级迁移（启动时幂等调用）：本地还是旧版 member token（没有 accountId）→ 搬进 legacyToken，
@@ -120,7 +126,7 @@ object Prefs {
 
     /** 解除配对/被对方解除：只清配对相关（coupleCode、共享意图、昵称），保留登录态与同意。 */
     fun clearPairing() {
-        sp().edit().remove("coupleCode").remove("sharingOn").remove("myName").apply()
+        sp().edit().remove("coupleCode").remove("sharingOn").remove("pauseReason").remove("myName").apply()
     }
 
     /** 退出登录 / 注销账号 / 会话失效（401）：清登录态 + 配对缓存；保留同意、deviceId、后台更新设置。 */
@@ -132,7 +138,7 @@ object Prefs {
             .remove("phoneMasked")
             .remove("coupleCode")
             .remove("myName")
-            .remove("sharingOn")
+            .remove("sharingOn").remove("pauseReason")
             .apply()
     }
 }

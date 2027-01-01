@@ -7,6 +7,19 @@ import cn.wgylove.together.ui.TogetherRoot
 import cn.wgylove.together.ui.TogetherTheme
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        AppState.visible = true
+    }
+
+    override fun onStop() {
+        AppState.visible = false
+        // A while-in-use grant is not a request to clear the sharing preference.
+        // Only the scheduled worker may obtain a fix after the app leaves the screen.
+        cn.wgylove.together.service.ShareService.stop(this)
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Prefs.init(applicationContext)

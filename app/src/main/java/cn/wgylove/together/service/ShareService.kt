@@ -7,9 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
-import android.os.Build
 import android.os.IBinder
-import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -83,6 +81,16 @@ class ShareService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (!AppState.visible) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        val reason = blockedReason(this)
+        if (reason != null) {
+            stopForPermission(reason)
+            return START_NOT_STICKY
+        }
+        if (AppState.serviceSharing.value && !stopping) return START_NOT_STICKY
         val fgOk = try {
             startForeground(Notif.NOTIF_ID, Notif.buildSharing(this))
             true
@@ -110,8 +118,13 @@ class ShareService : Service() {
                     stopSelf()
                     break
                 }
-                if (!sharingAllowed()) {
-                    stopForPermission()
+                if (!AppState.visible) {
+                    stopSelf()
+                    break
+                }
+                val reason = blockedReason(this@ShareService)
+                if (reason != null) {
+                    stopForPermission(reason)
                     break
                 }
                 // 系统定位恢复后自动重试（评审 N3）：无 provider 早退时 started 不置位 → 这里重新注册
@@ -120,47 +133,17 @@ class ShareService : Service() {
                 }
             }
         }
-        return START_STICKY
-    }
-
-    /**
-     * 共享的前提（RL-1/RL-2）：定位权限 + App 通知可用 + 「共享位置」渠道未被单独关闭 + 系统定位总开关开着。
-     * 任一项失效 → 自动停共享并向服务器同步暂停，不「无通知偷偷上报」。
-     */
-    private fun sharingAllowed(): Boolean {
-        val loc = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val notif = runCatching { NotificationManagerCompat.from(this).areNotificationsEnabled() }.getOrDefault(true)
-        // 渠道级被单独关闭（「共享位置」渠道 importance=NONE）也算通知不可用（评审 D-3）
-        val channelOk = runCatching {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            val ch = nm?.getNotificationChannel(Notif.CHANNEL_ID)
-            ch == null || ch.importance != NotificationManager.IMPORTANCE_NONE
-        }.getOrDefault(true)
-        return loc && notif && channelOk && systemLocationOn()
-    }
-
-    /** 系统定位总开关（评审 D-3②/N3）：关定位 → 不再「共享中」，自动暂停并在 UI 提示。 */
-    private fun systemLocationOn(): Boolean {
-        return try {
-            val lm = getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return true
-            if (Build.VERSION.SDK_INT >= 28) {
-                lm.isLocationEnabled
-            } else {
-                Settings.Secure.getInt(contentResolver, Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_OFF) != Settings.Secure.LOCATION_MODE_OFF
-            }
-        } catch (_: Throwable) {
-            true
-        }
+        return START_NOT_STICKY
     }
 
     /** 权限/通知被关闭 → 停共享 + 尽力把 sharing=false 落到服务器（独立协程，不随服务销毁被取消）。 */
-    private fun stopForPermission() {
+    private fun stopForPermission(reason: String) {
         if (stopping) return
         stopping = true
         Log.w(TAG, "location or notification unavailable -> stop sharing")
-        AppState.locationError.value = "定位或通知被关闭，共享已暂停"
-        runCatching { Prefs.sharingOn = false }
+        if (reason != CHECK_FAILED) Prefs.pauseFor(reason)
+        AppState.locationError.value = reason
+        AppState.myFix.value = null
         val token = runCatching { Prefs.token }.getOrNull()
         if (!token.isNullOrBlank()) {
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -220,7 +203,7 @@ class ShareService : Service() {
     }
 
     private fun onFix(fix: UserFix) {
-        if (!Prefs.sharingOn) return
+        if (!AppState.visible || stopping || !Prefs.sharingOn) return
         AppState.myFix.value = fix
         AppState.locationError.value = null
         val token = Prefs.token ?: return
@@ -228,6 +211,7 @@ class ShareService : Service() {
         if (lastPostAt != 0L && now - lastPostAt < 8_000L) return
         lastPostAt = now
         scope.launch {
+            if (!AppState.visible || stopping || !Prefs.sharingOn || Prefs.token != token) return@launch
             try {
                 Api.postLocation(token, fix)
             } catch (e: Exception) {
@@ -256,7 +240,33 @@ class ShareService : Service() {
     companion object {
         private const val TAG = "TogetherShare"
 
+        const val CHECK_FAILED = "暂时无法检查定位权限，请返回应用重试。"
+
+        fun blockedReason(ctx: Context): String? = try {
+            checkAccess(ctx)
+        } catch (_: RuntimeException) {
+            CHECK_FAILED
+        }
+
+        private fun checkAccess(ctx: Context): String? {
+            val fine = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION)
+            val coarse = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION)
+            if (fine != PackageManager.PERMISSION_GRANTED && coarse != PackageManager.PERMISSION_GRANTED)
+                return "没有定位权限，请允许定位后重新开启共享。"
+            if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled())
+                return "应用通知已关闭。请允许通知后重新开启共享。"
+            val channel = ctx.getSystemService(NotificationManager::class.java)?.getNotificationChannel(Notif.CHANNEL_ID)
+            if (channel?.importance == NotificationManager.IMPORTANCE_NONE)
+                return "「共享位置」通知已关闭。请在系统设置里开启后重新共享。"
+            val location = ctx.getSystemService(LocationManager::class.java)
+            if (location == null) return CHECK_FAILED
+            if (!androidx.core.location.LocationManagerCompat.isLocationEnabled(location))
+                return "手机定位已关闭。打开系统定位后，请重新开启共享。"
+            return null
+        }
+
         fun start(ctx: Context) {
+            if (!AppState.visible || !Prefs.sharingOn || !Prefs.consent) return
             try {
                 ctx.startForegroundService(Intent(ctx.applicationContext, ShareService::class.java))
             } catch (t: Throwable) {

@@ -4,7 +4,7 @@
 
 ## Android
 
-* 0.4.1，versionCode 10，包名 cn.wgylove.together。
+* 0.4.2，versionCode 11，包名 cn.wgylove.together。
 * 使用 JDK 17、Android SDK 36 和 Gradle Wrapper。与本机环境不同的电脑需调整 gradle.properties 和 tools/setup-amap.mjs 中的 JDK 路径。
 * 在本地 local.properties 配置 sdk.dir 和 amap.api.key。先运行 node tools/setup-amap.mjs 准备高德 SDK，再运行 gradlew.bat assembleDebug。
 * 本地联调时设置 -PapiBase=http://127.0.0.1:3101/together/api 并使用 adb reverse tcp:3101 tcp:3101。调试版默认展示预览地图。

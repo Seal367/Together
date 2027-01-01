@@ -294,6 +294,7 @@ fun HomeScreen(
     /** 把「暂停」落到服务器并保持重试，直到成功或用户重新打开共享。 */
     val requestPause: () -> Unit = {
         Prefs.sharingOn = false
+        AppState.locationError.value = null
         awaitingFix = true
         sharing = false
         pauseSyncing = true
@@ -303,23 +304,22 @@ fun HomeScreen(
         ShareService.stop(ctx)
     }
 
-    // 显式开启共享（默认关闭，只有用户点开关才会走到这里）：先告诉服务器「共享中」，再启动前台服务
-    val enableShare: () -> Unit = {
+    // Only explicit user input enables sharing. Reconciliation owns the server write.
+    val enableShare: () -> Unit = enable@{
+        if (Prefs.token != token || !Prefs.consent) return@enable
+        val reason = ShareService.blockedReason(ctx)
+        if (reason != null) {
+            requestPause()
+            Prefs.pauseFor(reason)
+            AppState.locationError.value = reason
+            return@enable
+        }
+        AppState.locationError.value = null
         Prefs.sharingOn = true
         sharing = true
         pauseSyncing = false
         msg = null
-        scope.launch {
-            try {
-                Api.setShare(token, true)
-            } catch (e: Exception) {
-                if (e is ApiError && e.status == 401) {
-                    onSessionExpired("登录已过期，重新登录后再看 TA。")
-                    return@launch
-                }
-            }
-            if (Prefs.sharingOn) ShareService.start(ctx)
-        }
+        ShareService.start(ctx)
     }
 
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -361,36 +361,37 @@ fun HomeScreen(
         }
     }
 
-    // 进入主界面：上次没暂停（sharingOn=true）且有权限 → 恢复前台共享服务；上次暂停过 → 与服务器对齐暂停态。
-    LaunchedEffect(token) {
-        val locOk = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val notifOk = Build.VERSION.SDK_INT < 33 ||
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    // Reconcile on every foreground return, including when the activity survived
+    // but the foreground service was reclaimed. Never opt a paused user back in.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var resumeCount by remember { mutableStateOf(0) }
+    LaunchedEffect(token, resumeCount) {
+        if (resumeCount == 0 || !AppState.visible || Prefs.token != token || !Prefs.consent) return@LaunchedEffect
         if (!Prefs.sharingOn) {
-            pauseSyncing = true
+            if (sharing) {
+                awaitingFix = true
+                sharing = false
+                AppState.myFix.value = null
+                ShareService.stop(ctx)
+            }
+            if (stateRef.me.sharing && stateRef.serverTime > pauseAckAt) pauseSyncing = true
             return@LaunchedEffect
         }
-        when {
-            !locOk -> locLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-            !notifOk -> notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            else -> {
-                sharing = true
-                pauseSyncing = false
-                // 明确告诉服务器「共享中」（重启 App 恢复共享走这里；不能依赖 /location 隐含恢复）
-                scope.launch {
-                    try {
-                        Api.setShare(token, true)
-                    } catch (e: Exception) {
-                        if (e is ApiError && e.status == 401) {
-                            onSessionExpired("登录已过期，重新登录后再看 TA。")
-                            return@launch
-                        }
-                    }
-                    if (Prefs.sharingOn) ShareService.start(ctx)
-                }
-            }
+        val reason = ShareService.blockedReason(ctx)
+        if (reason == ShareService.CHECK_FAILED) {
+            AppState.locationError.value = reason
+            ShareService.stop(ctx)
+            return@LaunchedEffect
         }
+        if (reason != null) {
+            requestPause()
+            Prefs.pauseFor(reason)
+            AppState.locationError.value = reason
+            return@LaunchedEffect
+        }
+        sharing = true
+        pauseSyncing = false
+        ShareService.start(ctx)
     }
 
     // 暂停重试环：直到服务器确认 sharing=false 或用户重新打开共享（H1：不静默放弃）
@@ -428,7 +429,8 @@ fun HomeScreen(
             ShareService.stop(ctx)
             return@LaunchedEffect
         }
-        if (sharing && !state.me.sharing) {
+        if (sharing && AppState.visible && !state.me.sharing && Prefs.consent && Prefs.token == token &&
+            ShareService.blockedReason(ctx) == null) {
             try {
                 Api.setShare(token, true)
             } catch (e: Exception) {
@@ -460,10 +462,10 @@ fun HomeScreen(
     }
 
     // 进入主页与回到前台时检查更新（G2：同一版本点过「稍后」不再自动弹；手动「检查更新」仍会弹）
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, token) {
         val obs = object : DefaultLifecycleObserver {
             override fun onResume(owner: LifecycleOwner) {
+                resumeCount++
                 checkUpdate(false)
             }
         }
@@ -776,7 +778,9 @@ fun HomeScreen(
                             Text("共享我的位置", style = TogetherType.H3.copy(fontWeight = FontWeight.Bold), maxLines = 1)
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                rememberShareHint(sharing, pauseSyncing),
+                                if (sharing && !bgPermOk) buildAnnotatedString {
+                                    append("仅使用时更新，回来后自动继续。")
+                                } else rememberShareHint(sharing, pauseSyncing),
                                 style = TogetherType.Caption.copy(color = Muted, lineHeight = 18.sp),
                             )
                         }
@@ -795,9 +799,10 @@ fun HomeScreen(
                         StopShareButton(onClick = requestPause)
                     }
 
-                    if (!locErr.isNullOrBlank()) {
+                    val warning = if (sharing || locErr == ShareService.CHECK_FAILED) locErr else Prefs.pauseReason
+                    if (!warning.isNullOrBlank()) {
                         Spacer(Modifier.height(8.dp))
-                        NoticeBanner(locErr.orEmpty(), danger = true)
+                        NoticeBanner(warning, danger = true)
                     }
                 }
             }

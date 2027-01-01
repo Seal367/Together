@@ -1,9 +1,9 @@
 {
-  "versionCode": 10,
-  "versionName": "0.4.1",
-  "apkUrl": "https://wgylove.cn/together/download/together-0.4.1.apk",
-  "sha256": "4116a9799944d7adf28d289faf9f19ae399d67833d1d3f759ab1a170552f3211",
-  "size": 44207138,
-  "notes": "0.4.1 简化登录、配对和地图详情，改善断网重试，减少行程推测误判。请直接覆盖安装。由 0.2.2 升级需重新阅读隐私政策和用户协议，并用手机号登录以保留配对。",
+  "versionCode": 11,
+  "versionName": "0.4.2",
+  "apkUrl": "https://wgylove.cn/together/download/together-0.4.2.apk",
+  "sha256": "4efa51bfc5b9f8d024675294d90a598f89ffdfac37d85c64acff4d6f2431866a",
+  "size": 44208186,
+  "notes": "修复回到应用后共享开关意外关闭的问题。仅使用期间允许定位时，返回应用会继续已开启的共享。手动关闭后不会自动重开。后台定时更新需要始终允许精确定位。请直接覆盖安装。",
   "force": false
 }

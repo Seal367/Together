@@ -51,7 +51,7 @@ class BgLocationWorker(private val ctx: Context, params: WorkerParameters) : Cor
         }
         val token = Prefs.token ?: return Result.success()
         if (!Prefs.sharingOn || !Prefs.bgUpdateOn) return Result.success()
-        if (!hasFineLocation(ctx) || !hasBackgroundLocation(ctx)) {
+        if (!hasFineLocation(ctx) || !hasBackgroundLocation(ctx) || ShareService.blockedReason(ctx) != null) {
             Log.i(TAG, "bg update skipped: missing location permission (fine/background)")
             return Result.success()
         }
@@ -59,6 +59,10 @@ class BgLocationWorker(private val ctx: Context, params: WorkerParameters) : Cor
             Log.i(TAG, "bg update: no GPS fix within 90s (skipped)")
             return Result.success()
         }
+        // A user may pause, sign out or revoke permissions during the GPS wait.
+        if (isStopped || Prefs.token != token || !Prefs.consent || !Prefs.sharingOn ||
+            !Prefs.bgUpdateOn || !hasFineLocation(ctx) || !hasBackgroundLocation(ctx) ||
+            ShareService.blockedReason(ctx) != null) return Result.success()
         return try {
             Api.postLocation(token, fix)
             Log.i(TAG, "bg update: reported GPS fix acc=${fix.accuracy}")

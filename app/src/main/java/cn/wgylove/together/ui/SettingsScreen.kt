@@ -218,7 +218,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(4.dp))
                 PaperCard(padding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                     SwitchRow(
-                        "关闭 App 后也更新位置（默认开）",
+                        "后台定时更新",
                         "每 $bgHours 小时更新一次；共享关着就不更新。",
                         bgOn,
                         onBgOn,
@@ -247,7 +247,7 @@ fun SettingsScreen(
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "需要把定位权限设为「始终允许」",
+                                    "仅使用时可定位，后台定时更新未生效",
                                     style = TogetherType.BodySm.copy(color = CoralDeep, fontWeight = FontWeight.SemiBold),
                                     modifier = Modifier.weight(1f),
                                 )
@@ -261,7 +261,7 @@ fun SettingsScreen(
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "系统省电或厂商后台限制可能让更新晚一点，耗电很少。",
+                            "定时更新需允许后台精确定位。省电设置可能推迟更新。",
                             style = TogetherType.Caption.copy(color = Muted, lineHeight = 18.sp),
                         )
                     }
