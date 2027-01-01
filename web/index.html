@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在一起 · 两个人互相知道对方在哪</title>
+<meta name="description" content="在一起：两个人互相知道对方在哪的安卓小工具。默认不共享，只给配对的 TA 看；关掉就停；不存历史轨迹。">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="nav">
+    <a class="brand" href="./" aria-label="在一起 首页">
+      <span class="mark" aria-hidden="true"></span>
+      <span>在一起</span>
+    </a>
+    <nav class="links" aria-label="页面导航">
+      <a href="./privacy.html">隐私政策</a>
+      <a href="./terms.html">用户协议</a>
+      <a href="mailto:taoxiwen59@gmail.com">联系</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">在一起 · 安卓版</p>
+        <h1>两个人，<br>互相知道对方在哪。</h1>
+        <p class="lead">想看的时候看一眼，不想被看时关掉就行。</p>
+        <p class="trust">共享要自己打开，关掉就停。</p>
+        <div class="cta">
+          <a class="btn" href="./download/together-0.4.1.apk">下载安卓版</a>
+          <span class="meta">安卓 8.0 及以上 · 约 42 MB · 直接安装</span>
+        </div>
+        <p class="note-line">0.4.1 简化登录和地图详情，改进断网重试，减少定位漂移带来的误判。由旧版升级时改为手机号 + 短信验证码登录（升级后登录一次，原来的配对会保留）；隐私政策/用户协议已更新（2027-01-01），升级后需重新阅读并同意。已配对的旧版还能继续用；没配对或等加入的，要升级才能配对。</p>
+      </div>
+
+      <div class="sketch" aria-hidden="true">
+        <div class="sketch-row">
+          <div class="pt"><span class="dot dot-you"></span><span class="pt-label">你</span></div>
+          <div class="path"></div>
+          <div class="pt"><span class="dot dot-ta"></span><span class="pt-label">TA</span></div>
+        </div>
+        <p class="sketch-cap">两个人之间，就隔着这么一段路。<span class="tag">示意</span></p>
+      </div>
+    </section>
+
+    <section class="scenes">
+      <h2>平时怎么用</h2>
+      <p class="section-lead">平时也就几个想看一眼的时候。</p>
+
+      <article class="scene">
+        <div class="num">01</div>
+        <div class="scene-body">
+          <h3>下班路上</h3>
+          <p>六点半，你还在公交上，TA 已经到家了。点开看一眼，知道人到家了，不用一直发消息问。</p>
+        </div>
+      </article>
+
+      <article class="scene">
+        <div class="num">02</div>
+        <div class="scene-body">
+          <h3>到了说一声</h3>
+          <p>周末约在商场，TA 说快到了。地图上两个点慢慢靠近，找起来省事，不用在人群里打电话。</p>
+        </div>
+      </article>
+
+      <article class="scene">
+        <div class="num">03</div>
+        <div class="scene-body">
+          <h3>睡前看一眼</h3>
+          <p>加班到很晚，对方还没回。看一眼还在公司附近，就知道人还在忙，不用打电话催。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="faq">
+      <h2>你可能想问</h2>
+
+      <details class="qa" open>
+        <summary>0.4.1 改了什么？</summary>
+        <p>相对你手机上的 0.2.2：界面换新（暖白珊瑚、更清爽的地图首页与详情面板，设置里「隐私与安全」更靠前）；新增手机号 + 短信验证码登录、注销账号；原来的「AI 行程分析」改名为「行程推测」（仍是默认关闭、双方都打开才生效、仅供参考）；共享默认关闭、停止共享、不存历史轨迹等规则不变。隐私政策/用户协议已更新（2027-01-01），升级后需要重新阅读并同意；登录后原来的配对会保留。地图和定位仍由高德提供，验证码短信由阿里云发送（签名显示为「恒创联众」）。</p>
+      </details>
+
+      <details class="qa">
+        <summary>会不会偷偷定位？</summary>
+        <p>不会。共享默认关着，你在主页打开「共享我的位置」并允许定位和通知后才开始共享位置；App 打开或共享服务运行时，通知栏会一直显示「正在共享位置」。关掉 App 后的后台更新不常驻通知，也能在设置里关掉。只有你和 TA 都开着共享，才能互相看到位置。</p>
+      </details>
+
+      <details class="qa">
+        <summary>不想让 TA 看到的时候怎么办？</summary>
+        <p>点一下主页的「共享我的位置」开关关掉；对方会看到「未共享」，看不到你的位置。想彻底结束，就去「设置 → 解除配对」。</p>
+      </details>
+
+      <details class="qa">
+        <summary>关掉 App 后还会更新位置吗？</summary>
+        <p>默认每 6 小时更新一次，可以在设置里关掉，或改成 4 / 12 / 24 小时。它只在你开着共享、并且系统定位权限设为「始终允许」时运行；共享关着就不更新。</p>
+      </details>
+
+      <details class="qa">
+        <summary>旧版（0.1.0–0.2.2）怎么升级？要重新配对吗？</summary>
+        <p>直接装 0.4.1 覆盖就行（请勿先卸载；0.2.0 起支持应用内更新）。从 0.2.2 或更早版本升级时需用手机号登录一次；登录后原来的配对会保留，不用重新配对。TA 还没升级的话，已配对的旧版还能继续用；但还没配对、或者正在等对方加入的旧版（0.2.2 及更早），需要升级到 0.4.1 才能配对。两边都升级、都登录后，还是原来那一对。如果旧配对已经解除或失效，登录后重新配对就好。</p>
+      </details>
+
+      <details class="qa">
+        <summary>手机号会怎么用？</summary>
+        <p>只用于登录、账号安全和找回，不用于广告，也不卖给第三方；注销账号时会删掉。验证码由阿里云（号码认证服务）发送，短信签名显示为「恒创联众」（阿里云系统赠送的验证码签名），只用于登录验证，5 分钟内有效。</p>
+      </details>
+
+      <details class="qa">
+        <summary>「行程推测」是什么？</summary>
+        <p>默认关着。你和 TA 都在设置里打开后，主页会按最近几小时的位置，估算移动速度或停留时间。定位不稳时会暂停推测。只是参考，不一定准；任一方随时关掉就停。</p>
+      </details>
+
+      <details class="qa">
+        <summary>定位准吗？为什么有时看不到？</summary>
+        <p>只用手机 GPS 定位，室外通常比室内准。室内、地下车库、信号差的地方可能暂时取不到；对方没开共享、或位置太久没更新时，也看不到。</p>
+      </details>
+
+      <details class="qa">
+        <summary>怎么注销账号？</summary>
+        <p>设置 → 注销账号。注销会解除配对、删掉账号、手机号和位置，不能恢复；TA 那边会变回未配对。想再一起看，需要重新注册、重新配对。</p>
+      </details>
+    </section>
+
+    <section class="privacy-brief">
+      <h2>隐私与安全</h2>
+      <p>只收集位置、手机号、昵称、系统随机编号和配对关系；不读通讯录、短信、相册，不接广告，不做数据统计。手机号只用于登录、账号安全和找回。</p>
+      <p>我们只存配对关系、双方最新位置和账号信息，不存历史轨迹；解除配对或注销账号就删掉。</p>
+      <p>定位只用手机 GPS；共享时通知栏会一直显示「正在共享位置」；关掉 App 后的后台更新默认每 6 小时一次，可以在设置里关，不常驻通知。「行程推测」默认关着，你俩都打开才生效，任一方都能关。</p>
+      <p>地图和定位由高德地图提供；短信验证码由阿里云（号码认证服务）发送，短信签名显示为「恒创联众」（阿里云系统赠送的验证码签名）；没有广告，没有数据统计，没有推送，也没有社交登录。详见 <a href="./privacy.html">《隐私政策》</a> 和 <a href="./terms.html">《用户协议》</a>。</p>
+    </section>
+
+    <section class="safety">
+      <h2>安全与求助</h2>
+      <p>这个 App 只适合两个人自愿互看。请不要用它跟踪、监控或骚扰别人；仅限 18 岁以上使用。</p>
+      <p>如果你怀疑被跟踪或被滥用：先在 App 里解除配对，再去系统设置里关掉定位和通知权限，或者卸载；保留证据（截图、聊天记录）。紧急情况打 110 / 120，妇女维权热线 12338；也可以向网信、市场监管部门投诉，或发邮件到 <a href="mailto:taoxiwen59@gmail.com">taoxiwen59@gmail.com</a>。</p>
+    </section>
+
+    <section class="cta-end">
+      <a class="btn" href="./download/together-0.4.1.apk">下载安卓版</a>
+      <span class="meta">安卓 8.0 及以上 · 约 42 MB · 直接安装</span>
+    </section>
+
+    <details class="install">
+      <summary>安装与校验</summary>
+      <div class="install-body">
+        <p>版本 0.4.1（versionCode 10）· 包名 <code>cn.wgylove.together</code> · 大小 44,207,138 字节</p>
+        <p>APK SHA-256：<code>4116a9799944d7adf28d289faf9f19ae399d67833d1d3f759ab1a170552f3211</code></p>
+        <p>签名证书 SHA-1：<code>84:5B:F1:AB:57:16:25:2A:1B:84:06:C0:F7:C6:65:71:E6:C4:19:D4</code></p>
+        <p>旧版升级：0.1.0 / 0.1.1 / 0.1.2 / 0.2.0 / 0.2.1 / 0.2.2 都可以直接覆盖安装 0.4.1（同一签名，请勿先卸载）。0.2.0 起支持应用内更新；0.4.0 起要用手机号登录，登录后原来的配对会保留。已配对的旧版还能继续用；还没配对或正在等对方加入的旧版（0.2.2 及更早）需要升级到 0.4.1 才能配对。</p>
+        <p>应用内更新：下载后核对安装包和签名，再交给系统安装界面确认，不会静默安装；第一次需要允许「安装未知应用」。</p>
+        <p>0.4.1 正在真机验证中；遇到问题，或想反馈，请发邮件到 <a href="mailto:taoxiwen59@gmail.com">taoxiwen59@gmail.com</a>。</p>
+      </div>
+    </details>
+
+  </main>
+
+  <footer class="footer">
+    <p class="footer-brand"><span class="mark" aria-hidden="true"></span><span>在一起</span> · <a href="https://wgylove.cn/">wgylove.cn</a> · <a href="./privacy.html">隐私政策</a> · <a href="./terms.html">用户协议</a> · <a href="mailto:taoxiwen59@gmail.com">联系开发者</a></p>
+    <p>© 2026 wgylove · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">ICP备2026078219</a></p>
+    <p>定位有误差，只适合日常互相关心；紧急情况请打 110 / 120。</p>
+  </footer>
+
+</div>
+</body>
+</html>

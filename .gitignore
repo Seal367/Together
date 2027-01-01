@@ -33,3 +33,59 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# secrets / local only
+keystore/*.jks
+keystore/keystore.properties
+local.properties
+server/data/*.json
+server/data/*.tmp
+server/data/*.lock
+
+# build output
+app/build/
+app/.gradle/
+app/.kotlin/
+app/local.properties
+.gradle/
+build/
+*.apk
+*.aab
+
+# misc
+*.log
+.DS_Store
+
+# Private state, local SDK outputs and release evidence
+keystore/
+server/data/
+**/.env*
+*.env
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+*.sqlite*
+*.db*
+*.bak*
+*.log
+.kotlin/
+.idea/
+artifacts/
+third_party/
+app/libs/
+app/src/main/assets/
+app/src/main/jniLibs/
+docs/
+tools/visual/
+web/preview/
+web/preview.html
+deploy/*.sh
+deploy/*.conf
+deploy/*.service
+deploy/*.timer
+deploy/*.md
+deploy/*.example
+server/README-*.md
+/README.adoc

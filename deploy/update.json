@@ -1,0 +1,9 @@
+{
+  "versionCode": 10,
+  "versionName": "0.4.1",
+  "apkUrl": "https://wgylove.cn/together/download/together-0.4.1.apk",
+  "sha256": "4116a9799944d7adf28d289faf9f19ae399d67833d1d3f759ab1a170552f3211",
+  "size": 44207138,
+  "notes": "0.4.1 简化登录、配对和地图详情，改善断网重试，减少行程推测误判。请直接覆盖安装。由 0.2.2 升级需重新阅读隐私政策和用户协议，并用手机号登录以保留配对。",
+  "force": false
+}
